@@ -1,8 +1,5 @@
-# Fashion & Friends AI Assistant - Dependencies
-# Ove biblioteke Render automatski instalira
-
-fastapi==0.109.0
-uvicorn==0.27.0
-anthropic==0.18.1
-pydantic==2.5.3
-python-multipart==0.0.6
+fastapi
+uvicorn[standard]
+anthropic
+pydantic
+python-multipart
