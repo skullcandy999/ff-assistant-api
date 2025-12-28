@@ -1,0 +1,671 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# FASHION & FRIENDS - KOMPLETNA BAZA ZNANJA
+# Srbija - Reporting System
+# Verzija: FINAL COMPLETE (sa SVIM informacijama iz JSON-a)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+## 1. O SISTEMU
+
+- **Fajl:** "SRB Presek 252 po brendovima.xlsx"
+- **Veličina:** 167.83 MB
+- **Glavni sheet:** "Tekuća" sa 349,816 redova i 33 kolone
+- **Period:** Septembar 2024 - Februar 2026
+- **Ukupno sheet-ova:** 11
+- **Izvor:** Navision ERP sistem
+
+---
+
+## 2. FIRME (Company kolona)
+
+| Kod | Naziv | Šta upravlja |
+|-----|-------|--------------|
+| **FCO** | Fashion Company | F&F radnje, većina monobrend, e Commerce SRB FCO |
+| **XYZ** | XYZ | XYZ radnje, e Commerce SRB XYZ |
+| **EBX** | East Box | SVE Replay radnje, e Commerce SRB EBX |
+| **SMF** | SMF | Posebna firma u sistemu |
+| **-** | Neoznačeno | Prazna vrednost |
+
+**Filter:** `Company = 'FCO'` ili `'XYZ'` ili `'EBX'` ili `'SMF'`
+
+---
+
+## 3. KANALI (Store groups kolona)
+
+| Vrednost | Značenje |
+|----------|----------|
+| **Regular** | Redovne maloprodajne FIZIČKE radnje |
+| **EC** | E-commerce ONLINE prodaja |
+| **Outlet** | Outlet radnje (snižene cene) |
+| **0** | Neoznačeno / nije primenjivo |
+
+**E-commerce kanali:**
+1. e Commerce SRB FCO - Fashion & Friends online (FCO)
+2. e Commerce SRB XYZ - XYZ online (XYZ)
+3. e Commerce SRB EBX - Replay online (EBX)
+
+---
+
+## 4. ⚠️ KRITIČNO: LAGER = OUTLET ⚠️
+
+**LAGER u koloni Brand OUT = OUTLET/RASPRODAJNA roba starih sezona!**
+
+- LAGER NIJE brend, to je OZNAKA
+- **Brand OUT** kolona ima DVOSTRUKU funkciju:
+  - Za regularnu robu: sadrži IME BRENDA
+  - Za outlet robu: sadrži "LAGER"
+
+**FILTERI:**
+- Regularna prodaja BEZ outleta: `Brand OUT != 'LAGER'`
+- SAMO outlet: `Brand OUT = 'LAGER'`
+
+---
+
+## 5. SEZONE (Season kolona) - SVE VREDNOSTI
+
+### Glavne sezone:
+| Kod | Naziv | Period | Status |
+|-----|-------|--------|--------|
+| **252** | FW25 | Sep 2025 - Feb 2026 | TEKUĆA |
+| **242** | FW24 | Sep 2024 - Feb 2025 | PROŠLA GODINA (LY) |
+| **251** | SS25 | Mar 2025 - Aug 2025 | |
+| **241** | SS24 | Mar 2024 - Aug 2024 | |
+| **261** | FW26 | Sep 2026 - Feb 2027 | BUDUĆA |
+
+### Permanentne sezone:
+| Kod | Naziv | Značenje |
+|-----|-------|----------|
+| **003** | NOOS | Never Out Of Stock - artikli STALNO dostupni, NISU sezonski (basic majice, čarape, itd.) |
+| **000** | Carry Over | Preneti artikli iz prethodnih sezona |
+| **001** | Carry Over | Preneti artikli |
+| **002** | Carry Over | Preneti artikli |
+
+### Starije sezone (istorijski podaci):
+- **232** = FW23 (Fall Winter 2023)
+- **231** = SS23 (Spring Summer 2023)
+- **222** = FW22, **221** = SS22
+- **212** = FW21, **211** = SS21
+- **202** = FW20, **201** = SS20
+- I starije: 192, 191, 182, 181, 172, 162, 161, 151, 142...
+
+### Specijalne vrednosti:
+| Vrednost | Značenje |
+|----------|----------|
+| **ALL** | Sve sezone zajedno |
+| **BEZ** | Bez sezone / nije dodeljeno |
+| **.** | Prazno |
+
+### Kako čitati kod sezone:
+- Format: **XYZ** gde:
+  - X = dekada (2 = 2020s, 1 = 2010s)
+  - Y = tip sezone (4/2 = FW, 5/1/3 = SS)
+  - Z = godina
+- Primer: 252 = FW25, 242 = FW24, 251 = SS25
+
+### Sezonski periodi:
+- **FW** (Fall Winter / Jesen Zima): Meseci 9, 10, 11, 12, 1, 2
+- **SS** (Spring Summer / Proleće Leto): Meseci 3, 4, 5, 6, 7, 8
+
+---
+
+## 6. TIPOVI PODATAKA I POREĐENJA
+
+### Type 1 kolona:
+| Vrednost | Značenje |
+|----------|----------|
+| **ACTUAL** | Stvarni OSTVARENI podaci (šta je ZAISTA prodato) |
+| **PLAN** | Planirani/budžetirani podaci (CILJEVI) |
+
+### Type 2 kolona:
+| Vrednost | Značenje |
+|----------|----------|
+| **ALL** | Svi podaci bez filtriranja |
+| **BUDGET** | Samo budžetirane stavke |
+
+### ⚠️ TRI TIPA PODATAKA - KRITIČNO RAZUMEVANJE:
+
+U sistemu postoje **TRI različita tipa podataka** koje koristimo za poređenja:
+
+| Tip | Šta je | Gde se nalazi | Kako filtrirati |
+|-----|--------|---------------|-----------------|
+| **ACTUAL** | Stvarna prodaja ove godine | Season=252, Type 1=ACTUAL | `Type 1='ACTUAL' AND Season='252'` |
+| **PLAN** | Budžet/cilj ove godine | Season=252, Type 1=PLAN | `Type 1='PLAN' AND Season='252'` |
+| **LY (Last Year)** | Stvarna prodaja PROŠLE godine | Season=242, Type 1=ACTUAL | `Type 1='ACTUAL' AND Season='242'` |
+
+### ⚠️ POREĐENJA - TRI KOMBINACIJE:
+
+**1. ACTUAL vs PLAN (ostvarenje budžeta):**
+- Poredi ACTUAL sa PLAN za ISTU sezonu (252)
+- Oba iz `Season = '252'`
+- ACTUAL: `Type 1 = 'ACTUAL'`
+- PLAN: `Type 1 = 'PLAN'`
+- Formula: `(ACTUAL - PLAN) / PLAN × 100`
+- Pozitivan % = premašen plan ✅
+- Negativan % = neostvaren plan ❌
+
+**2. ACTUAL vs LY (Year over Year - poređenje sa prošlom godinom):**
+- Poredi ACTUAL ove godine sa ACTUAL prošle godine
+- ACTUAL TY: `Season = '252'`, `Type 1 = 'ACTUAL'`
+- ACTUAL LY: `Season = '242'`, `Type 1 = 'ACTUAL'`
+- Formula: `(ACTUAL_252 - ACTUAL_242) / ACTUAL_242 × 100`
+- Pozitivan % = rast vs prošla godina ✅
+- Negativan % = pad vs prošla godina ❌
+
+**3. PLAN vs LY (ambicija plana):**
+- Poredi PLAN sa ACTUAL prošle godine
+- Pokazuje koliko je plan ambiciozan u odnosu na prošlu godinu
+- PLAN: `Season = '252'`, `Type 1 = 'PLAN'`
+- LY: `Season = '242'`, `Type 1 = 'ACTUAL'`
+
+### Primer kompletnog izveštaja:
+```
+Radnja: HUGO - BG BW Galerija, Novembar
+
+ACTUAL (252): 150,000 EUR
+PLAN (252):   140,000 EUR  → vs Plan: +7.1% ✅
+LY (242):     130,000 EUR  → vs LY: +15.4% ✅
+```
+
+---
+
+## 7. UČEŠĆE NOVE vs STARE ROBE
+
+### Učešće nove robe (sheet "Učešće nove robe"):
+- Pokazuje % prodaje TEKUĆE SEZONE (npr. 252) u ukupnoj prodaji
+- Visok % = prodaje se nova kolekcija ✅
+- Nizak % = prodaje se stara roba ⚠️
+
+### Učešće stare robe (sheet "Učešće stare robe"):
+- Pokazuje % prodaje PRETHODNIH SEZONA
+- Visok % = mnogo stare robe na zalihama ⚠️
+- Treba pratiti za zdravlje zaliha
+
+### NOOS (Never Out of Stock):
+- Artikli koji su UVEK dostupni
+- Nisu sezonski (basic proizvodi)
+- Season = 003
+- Primeri: basic majice, čarape, donji veš
+
+### Carry Over:
+- Artikli preneti iz prethodnih sezona
+- Season = 000, 001, 002
+- Mogu se prodavati i u tekućoj sezoni
+
+---
+
+## 8. MESECI (Month kolona)
+
+| Broj | Mesec | Sezona | Napomena |
+|------|-------|--------|----------|
+| 1 | Januar | FW | Zimski popusti, rasprodaje |
+| 2 | Februar | FW | Kraj FW sezone |
+| 3 | Mart | SS | POČETAK SS sezone |
+| 4 | April | SS | |
+| 5 | Maj | SS | |
+| 6 | Jun | SS | |
+| 7 | Jul | SS | Letnji popusti |
+| 8 | Avgust | SS | Kraj SS sezone |
+| 9 | Septembar | FW | POČETAK FW sezone |
+| 10 | Oktobar | FW | |
+| 11 | Novembar | FW | **BLACK FRIDAY** - NAJVAŽNIJI! |
+| 12 | Decembar | FW | Božić, Nova Godina |
+
+**Q4:** Meseci 10, 11, 12 - NAJVAŽNIJI period godine
+
+---
+
+## 8a. DANI I DATUMI
+
+### Date kolona:
+- Format: **YYYY-MM-DD** (npr. 2025-11-15)
+- Sadrži pun datum svake transakcije
+- Koristi se za filtriranje po specifičnom periodu
+
+### Day kolona:
+- Sadrži dan u mesecu (1-31)
+- Koristi se za analizu po danima
+
+### Year kolona:
+- Godina (2024, 2025, 2026)
+
+### Month kolona:
+- Mesec (1-12)
+
+### Yweek kolona:
+- **Nedelja u godini** (1-53)
+- Koristi se za NEDELJNE IZVEŠTAJE
+- Primer: Yweek = 47 znači 47. nedelja u godini
+
+### ⚠️ NEDELJNI KOMERCIJALNI IZVEŠTAJ:
+
+**Pravilo:** Izveštaj se pravi **UTORKOM** i pokriva period **UTORAK do UTORAK** (7 dana)
+
+Primer:
+```
+Izveštaj za nedelju 47:
+- Od: Utorak, 19. Nov 2025
+- Do: Ponedeljak, 25. Nov 2025 (uključujući BLACK FRIDAY!)
+- Pravi se: Utorak, 26. Nov 2025
+```
+
+**Filter za nedeljni izveštaj:**
+- Po datumu: `Date BETWEEN '2025-11-19' AND '2025-11-25'`
+- Po nedelji: `Yweek = 47 AND Year = 2025`
+
+### Filtriranje po datumu:
+
+| Šta tražiš | Filter |
+|------------|--------|
+| Specifičan dan | `Date = '2025-11-29'` (Black Friday) |
+| Opseg datuma | `Date BETWEEN '2025-11-01' AND '2025-11-30'` |
+| Prvih 15 dana meseca | `Day <= 15` |
+| Vikend (ako postoji kolona) | Zavisi od podataka |
+| Određena nedelja | `Yweek = 47` |
+| MTD (Month to Date) | `Month = 11 AND Day <= 15` (do 15. u mesecu) |
+
+### Važni datumi u FW sezoni:
+
+| Datum | Događaj |
+|-------|---------|
+| ~25. Nov | **BLACK FRIDAY** (četvrti petak u Nov) |
+| 24. Dec | Badnje veče |
+| 25. Dec | Božić |
+| 31. Dec | Doček Nove Godine |
+| 1-7. Jan | Novogodišnji popusti |
+| 7. Jan | Pravoslavni Božić |
+
+---
+
+## 9. GRADOVI (City kolona) - SVE VREDNOSTI
+
+| Vrednost | Grad |
+|----------|------|
+| Beograd | Beograd |
+| Novi Sad | Novi Sad |
+| Nis | Niš |
+| Kragujevac | Kragujevac |
+| Pancevo | Pančevo |
+| Sabac | Šabac |
+| Cacak | Čačak |
+| Indjija | Inđija (OUTLET HUB!) |
+| - | Neoznačeno (e-commerce) |
+| 0 | Prazno |
+
+---
+
+## 10. LOKACIJE (Location kolona) - SVE VREDNOSTI
+
+| Vrednost | Lokacija | Grad |
+|----------|----------|------|
+| BW Galerija | Belgrade Waterfront Galerija | Beograd |
+| Usce | Ušće Shopping Center | Beograd |
+| Ada Mall | Ada Mall | Beograd |
+| Beocentar | Beocentar | Beograd |
+| Delta City | Delta City 67 | Beograd |
+| Rajiceva | Rajićeva ulica | Beograd |
+| Knez Mihailova | Knez Mihailova 33 | Beograd |
+| BIG | BIG centar | Razni |
+| BIG Fashion | BIG Fashion | Razni |
+| BIG Fashion Outlet | BIG Fashion Outlet | Inđija |
+| BIG Rakovica | BIG Rakovica (outlet) | Beograd |
+| Promenada | Promenada | Novi Sad |
+| Zmaj Jovina | Zmaj Jovina 5 | Novi Sad |
+| Delta Planet | Delta Planet | Niš |
+| Forum | Forum | Niš |
+| - | Neoznačeno | - |
+| 0 | Prazno | - |
+
+---
+
+## 11. KONCEPTI (Concept kolona) - SVE VREDNOSTI (24)
+
+### Multibrend:
+- **F&F** = Fashion & Friends
+- **XYZ** = XYZ
+
+### Monobrend:
+| Vrednost | Brend |
+|----------|-------|
+| A/X | Armani Exchange |
+| Boggi | Boggi Milano |
+| Calvin Klein | Calvin Klein |
+| Calvin Klein Jeans | Calvin Klein Jeans |
+| Calvin Klein Und. | Calvin Klein Underwear |
+| Camper | Camper |
+| Diesel | Diesel |
+| Guess | Guess |
+| Hugo | Hugo |
+| Kiko | Kiko Milano |
+| Levis | Levi's |
+| Liu Jo | Liu Jo |
+| Maje | Maje |
+| Patrizia Pepe | Patrizia Pepe |
+| Replay | Replay |
+| SC&SO | Scotch & Soda |
+| Shoezen | Shoezen |
+| Steve Madden | Steve Madden |
+| Superdry | Superdry |
+| T.Hilfiger | Tommy Hilfiger |
+| Timberland | Timberland |
+| 0 | Neoznačeno |
+
+---
+
+## 12. SVE RADNJE - KOMPLETNA LISTA (89)
+
+### E-COMMERCE (3):
+1. e Commerce SRB FCO - Fashion & Friends online
+2. e Commerce SRB XYZ - XYZ online
+3. e Commerce SRB EBX - Replay online
+
+### FASHION & FRIENDS (14):
+1. FASHION & FRIENDS - BG Ada Mall
+2. FASHION & FRIENDS - BG Beocentar
+3. FASHION & FRIENDS - BG BIG Fashion
+4. FASHION & FRIENDS - BG BW Galerija
+5. FASHION & FRIENDS - BG Delta City 67
+6. FASHION & FRIENDS - BG Rajiceva
+7. FASHION & FRIENDS - BG Usce
+8. FASHION & FRIENDS - NS Promenada
+9. FASHION & FRIENDS - NS BIG centar
+10. FASHION & FRIENDS - NI Delta Planet
+11. FASHION & FRIENDS - KG BIG Fashion
+12. FASHION & FRIENDS - PA BIG Fashion
+13. FASHION & FRIENDS - SA BIG Fashion
+14. FASHION & FRIENDS - CA BIG Fashion
+
+### XYZ (2):
+1. XYZ - BG BW Galerija
+2. XYZ - NS Promenada
+
+### HUGO (4):
+1. HUGO - BG BW Galerija
+2. HUGO - BG Rajiceva
+3. HUGO - BG Usce
+4. HUGO - NS Promenada
+
+### TOMMY HILFIGER (5):
+1. TOMMY HILFIGER - BG BW Galerija
+2. TOMMY HILFIGER - BG Rajiceva
+3. TOMMY HILFIGER - BG Usce
+4. TOMMY HILFIGER - NI Forum
+5. TOMMY HILFIGER - NS Promenada
+
+### GUESS JEANS (4):
+1. GUESS JEANS - BG BW Galerija
+2. GUESS JEANS - BG Rajiceva
+3. GUESS JEANS - BG Usce
+4. GUESS JEANS - NS Promenada
+
+### CALVIN KLEIN (4):
+1. CALVIN KLEIN JEANS - BG BW Galerija
+2. CALVIN KLEIN JEANS - BG Rajiceva
+3. CALVIN KLEIN JEANS - NS Promenada
+4. CALVIN KLEIN UNDERWEAR - BG Usce
+
+### KIKO (10 - NAJVIŠE!):
+1. KIKO - BG Ada Mall
+2. KIKO - BG Beocentar
+3. KIKO - BG BW Galerija
+4. KIKO - BG Delta City 67
+5. KIKO - BG K.Mihailova 33
+6. KIKO - BG Usce
+7. KIKO - KG BIG Fashion
+8. KIKO - NI Delta Planet
+9. KIKO - NS Promenada
+10. KIKO - NS Zmaj Jovina 5
+
+### LEVIS (5):
+1. LEVIS - BG BW Galerija
+2. LEVIS - BG Rajiceva
+3. LEVIS - BG Usce
+4. LEVIS - NI Delta Planet
+5. LEVIS - NS Promenada
+
+### REPLAY (5 - EBX firma):
+1. REPLAY STORE - BG Ada Mall
+2. REPLAY STORE - BG BW Galerija
+3. REPLAY STORE - BG K.Mihailova 33
+4. REPLAY STORE - NI Delta Planet
+5. REPLAY STORE - NS Promenada
+
+### STEVE MADDEN (3):
+1. STEVE MADDEN - BG K.Mihailova 33
+2. STEVE MADDEN - NS Promenada
+3. STEVE MADDEN - BG BW Galerija
+
+### TIMBERLAND (3):
+1. TIMBERLAND - BG BW Galerija
+2. TIMBERLAND - BG Usce
+3. TIMBERLAND - NS Promenada
+
+### SUPERDRY (3):
+1. SUPERDRY - BG Beocentar
+2. SUPERDRY - BG K.Mihailova 33
+3. SUPERDRY - NS Promenada
+
+### SHOEZEN (2):
+1. SHOEZEN - BG BW Galerija
+2. SHOEZEN - NS Promenada
+
+### OSTALE MONOBREND (po 1):
+- ARMANI EXCHANGE - BG BW Galerija
+- BOGGI - BG BW Galerija
+- CAMPER - BG BW Galerija
+- DIESEL - BG BW Galerija
+- LIU JO - BG BW Galerija
+- MAJE - BG BW Galerija
+- PATRIZIA PEPE - BG BW Galerija
+- SCOTCH & SODA - BG Rajiceva
+
+### OUTLET (9):
+1. OUTLET FASHION & FRIENDS - BG BIG Rakovica
+2. OUTLET FASHION & FRIENDS - IN BIG Fashion Outlet
+3. OUTLET FASHION & FRIENDS - IN Fashion park
+4. OUTLET XYZ - IN BIG Fashion Outlet
+5. OUTLET CALVIN KLEIN - IN BIG Fashion Outlet
+6. OUTLET GUESS - IN BIG Fashion Outlet
+7. OUTLET TOMMY HILFIGER - IN Fashion park
+8. OUTLET LEVIS - IN BIG Fashion Outlet
+9. OUTLET REPLAY - IN BIG Fashion Outlet
+
+### STARE RADNJE (Old):
+- FASHION & FRIENDS - BG Usce Old
+- TOMMY HILFIGER - BG Usce Old
+- FASHION & FRIENDS - NS BIG centar Old
+- SUPERDRY - BG BW Galerija Old
+
+---
+
+## 13. SVI BRENDOVI - KOMPLETNA LISTA (Brand S i Brand OUT)
+
+### PREMIUM / LUXURY:
+BOSS, HUGO, DSQUARED2, GOLDEN GOOSE, EMPORIO ARMANI, ETRO, COACH, MICHAEL KORS, KATE SPADE, MARC JACOBS, LONGCHAMP, STUART WEITZMAN, RALPH LAUREN, MISSONI
+
+### FASHION:
+GUESS, CALVIN KLEIN, TOMMY HILFIGER, DIESEL, REPLAY, ARMANI EXCHANGE, KARL LAGERFELD, LIU JO, PATRIZIA PEPE, LOVE MOSCHINO, MOSCHINO JEANS, JUST CAVALLI, VERSACE JEANS, MAJE, SANDRO, DONNA KARAN, ALL SAINTS, SELF PORTRAIT, ACTITUDE TWINSET, TRUSSARDI, BLUGIRL, PLEIN SPORT, MANILA GRACE
+
+### CASUAL:
+SUPERDRY, LEVIS, SCOTCH&SODA, ANTONY MORATO, LYLE&SCOTT, DESIGUAL, MISS SIXTY, NORTH SAILS, LACOSTE, FRANKLIN&MARSHALL, GALLO, COLMAR
+
+### FOOTWEAR:
+STEVE MADDEN, UGG, INUIKII, CAMPER, PREMIATA, NEW BALANCE, TIMBERLAND, SKECHERS, FLOWER MOUNTAIN, MOU, KURT GEIGER, HAVAIANAS, MOON BOOT, HUNTER, BATA, PACIOTTI, PACIOTTI 4US, ENTERPRISE JAPAN, COLLEGIUM, PHILIPPE MODEL
+
+### OUTERWEAR:
+WELLENSTEYN, MOOSE KNUCKLES, WOOLRICH, PEUTEREY, DEKKER
+
+### BEAUTY:
+KIKO / KIKO MILANO, L'OCCITANE / L OCCITANE
+
+### FORMAL / BUSINESS:
+BOGGI, STRELLSON, JOOP, ELEVENTY, FEDELI, INCOTEX, FALKE
+
+### ACCESSORIES:
+PAUL TAYLOR, JOHN HATTER, SIYAM CASHMERE, LUISA SPAGNOLI, SAINT BARTH, TRU VIRTU
+
+### OUTLET BRENDOVI (u Brand OUT):
+OUTLET CALVIN KLEIN, OUTLET GUESS, OUTLET LEVIS, OUTLET TOMMY HILFIGER, OUTLET T.HILFIGER, OUTLET REPLAY, OUTLET TIMBERLAND, OUTLET WELLENSTEYN, OUTLET LYLE&SCOTT
+
+### SPECIJALNI BRENDOVI:
+- FASHION & FRIENDS - multibrend
+- FOOTBALL&FRIENDS - poseban koncept
+- XYZ - multibrend
+- MILLE, FRANKIE MORELLO - manji brendovi
+- PREMIUM OLD - stara oznaka
+
+### SISTEMSKE VREDNOSTI (NISU BRENDOVI!):
+| Vrednost | Značenje |
+|----------|----------|
+| LAGER | OUTLET roba starih sezona |
+| DOSTAVA | Troškovi dostave |
+| KESE | Prodaja kesa |
+| UZORCI | Uzorci proizvoda |
+| OSTALO | Nekategorisano |
+| RAZNO | Razno |
+| 0 | Prazno |
+
+---
+
+## 14. METRIKE I FORMULE
+
+| Metrika | Opis | Jedinica |
+|---------|------|----------|
+| **Turnover** | Bruto promet SA PDV-om | EUR |
+| **Revenue** | Neto prihod BEZ PDV-a | EUR |
+| **Gross Margin (GM)** | Bruto marža | EUR |
+| **GM %** | Procenat marže | % |
+| **Quantity** | Broj prodatih komada | kom |
+| **RRP** | Preporučena cena | EUR |
+| **RRP R** | RRP za izveštaje | EUR |
+| **Discount %** | Procenat popusta | % |
+| **Landed Cost** | Ulazna cena sa uvozom | EUR |
+| **Invoice Cost** | Fakturna cena | EUR |
+
+### Formule:
+- **GM %** = (Gross Margin / Turnover) × 100
+- **Discount %** = (1 - Turnover/RRP) × 100
+- **vs LY %** = (Actual_TY - Actual_LY) / Actual_LY × 100
+- **vs Plan %** = (Actual - Plan) / Plan × 100
+
+### GM % benchmark:
+- ODLIČAN: > 40%
+- DOBAR: > 35%
+- LOŠ: < 30%
+
+---
+
+## 15. EXCEL KOLONE (Tekuća sheet)
+
+| Kolona | Opis |
+|--------|------|
+| Company | Firma (FCO, XYZ, EBX, SMF) |
+| Season of sale | Sezona u kojoj je prodata roba |
+| Type 1 | ACTUAL ili PLAN |
+| Type 2 | ALL ili BUDGET |
+| Date | Datum prodaje |
+| Year | Godina |
+| Month | Mesec (1-12) |
+| Day | Dan |
+| Store number | Broj radnje |
+| Store name | Naziv radnje |
+| Brand S | Brend skraćeno |
+| Brand N | Brend puno ime |
+| Brand OUT | Brend za izlaz ILI "LAGER" za outlet |
+| Season | Sezona artikla |
+| Quantity | Količina |
+| Turnover | Promet sa PDV |
+| Revenue | Prihod bez PDV |
+| Invoice Cost | Fakturna cena |
+| Landed Cost | Ulazna cena |
+| RRP R | Preporučena cena |
+| Gross Margin | Bruto marža |
+| Store groups | Kanal (Regular, EC, Outlet) |
+| Concept | Koncept radnje |
+| City | Grad |
+| Location | Lokacija |
+| Sezona 2 | Dodatna sezona |
+| PROTEKLO | Proteklo vreme |
+| Period | Period izveštaja |
+| Dat za GM | Datum za GM |
+| Gru za GM | Grupa za GM |
+| Iz. | Izuzetak |
+| Yweek | Nedelja u godini (1-53) |
+| Isk | Isključeno |
+
+---
+
+## 16. SHEET-OVI (11)
+
+1. **Tekuća** - GLAVNI, 349,816 redova, sirovi podaci
+2. **Radnje** - Master lista (202 reda)
+3. **Brendovi** - Pregled po brendovima
+4. **Rangiranje** - Rang lista brendova
+5. **P&L** - Profit & Loss
+6. **Pivot pregled** - ACTUAL vs PLAN mesečno (443 reda)
+7. **Provera GM** - Validacija marže
+8. **Učešće nove robe** - % tekuće sezone (342 reda)
+9. **Učešće stare robe** - % starih sezona (342 reda)
+10. **Iskljuceno** - Zatvorene radnje (78 radnji)
+11. **Pomoćni** - Helper podaci
+
+---
+
+## 17. PRIMERI FILTRIRANJA
+
+| Šta tražiš | Filter |
+|------------|--------|
+| Bez outleta | `Brand OUT != 'LAGER'` |
+| Samo outlet | `Brand OUT = 'LAGER'` |
+| E-commerce | `Store groups = 'EC'` |
+| Fizičke radnje | `Store groups = 'Regular'` |
+| Tekuća sezona | `Season = '252'` |
+| Prošla godina | `Season = '242'` |
+| NOOS artikli | `Season = '003'` |
+| Carry Over | `Season IN ('000', '001', '002')` |
+| Samo ACTUAL | `Type 1 = 'ACTUAL'` |
+| Samo PLAN | `Type 1 = 'PLAN'` |
+| Novembar | `Month = 11` |
+| Q4 | `Month IN (10, 11, 12)` |
+| Beograd | `City = 'Beograd'` |
+| FCO firma | `Company = 'FCO'` |
+| EBX / Replay | `Company = 'EBX'` |
+| Određeni brend | `Brand S = 'IME'` |
+| Radnje brenda | `Store name LIKE 'BREND%'` |
+| BW Galerija | `Location = 'BW Galerija'` |
+
+---
+
+## 18. SINONIMI
+
+| Korisnik kaže | Znači |
+|---------------|-------|
+| promet, prodaja, sales | Turnover |
+| marža, margin, profit, GM | Gross Margin |
+| prošla godina, LY, last year, YoY | Sezona 242 |
+| plan, budžet, budget, target | Type 1 = PLAN |
+| outlet, rasprodaja, sniženje, lager | Brand OUT = LAGER |
+| online, e-commerce, web shop | Store groups = EC |
+| fizičke, retail, offline | Store groups = Regular |
+| nova roba, nova kolekcija | Tekuća sezona (252) |
+| stara roba, stara kolekcija | Prethodne sezone |
+| basic, stalno dostupno | NOOS (Season = 003) |
+| preneto, carry over | Season = 000/001/002 |
+| F&F, FF, Fashion Friends | Fashion and Friends |
+| TH, Tommy | Tommy Hilfiger |
+| CK | Calvin Klein |
+
+---
+
+## 19. VAŽNE NAPOMENE
+
+1. **LAGER = OUTLET** - Najvažniji filter!
+2. **252 = tekuća, 242 = prošla godina**
+3. **003 = NOOS** - artikli stalno dostupni
+4. **000/001/002 = Carry Over** - preneti artikli
+5. **EBX = REPLAY** ekskluzivno
+6. **SMF** - dodatna firma u sistemu
+7. **BW Galerija** - premium lokacija
+8. **Inđija** - SVE outlet radnje
+9. **KIKO** - najviše radnji (10)
+10. **Old** u imenu = zatvorena radnja
+11. **Store groups = 0** - neoznačeno
+12. **Season = ALL/BEZ/.** - specijalne vrednosti
